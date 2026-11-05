@@ -57,6 +57,18 @@ L'algorigramme prévoyait une **hystérésis** : chauffer en dessous de 32 °C e
 
 L'appli liste les appareils Bluetooth, se connecte, affiche « Connecté » ou « Déconnecté », et une horloge lit périodiquement la valeur reçue.
 
+#### Appli recréée en 2026 : [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia)
+Le projet App Inventor d'origine n'a pas été conservé. J'ai donc recréé l'appli, en corrigeant les erreurs relevées plus bas (point 5). Elle reste **compatible avec le montage de 2023**, puisqu'elle lit le même message `23.06\r\n`.
+
+| Fonction | Ce qui change par rapport à 2023 |
+|---|---|
+| Choisir le module, se connecter, se déconnecter | L'état affiché est juste : « Connecté » en vert, « Déconnecté » ou « Échec de la connexion » en rouge. |
+| Lecture | L'appli lit une **ligne de texte** (`DelimiterByte = 10`, `RecevoirTexte(-1)`), seulement si des octets sont arrivés, puis retire le `\r`. |
+| Affichage | La température s'affiche en grand (« 23.06 °C »). |
+| Alertes | **sonde débranchée** (−127 °C reçu), **eau trop chaude** au-dessus de 38 °C, **plus de mesure depuis 30 s** ; eau froide sous 32 °C, eau chaude au-dessus de 36 °C. |
+
+Pour l'utiliser, il faut l'importer dans [App Inventor](https://ai2.appinventor.mit.edu) (Projets → Importer un projet .aia), puis générer l'APK. ⚠️ Je l'ai écrite sans pouvoir la tester sur un téléphone relié au montage.
+
 ### Test et mesures
 Pour les essais, j'ai lu les valeurs avec une appli de terminal Bluetooth (captures ci-dessous). J'ai recopié les mesures dans [`data/mesures_terminal_bluetooth.csv`](data/mesures_terminal_bluetooth.csv) : 48 points, en deux séries.
 - **Une mesure toutes les 10,63 s** (médiane) : les 10 s du `delay`, plus la conversion du DS18B20.
@@ -92,7 +104,7 @@ docs/    brochage.md : broches, valeurs exactes du code, analyse des blocs de l'
 data/    mesures_terminal_bluetooth.csv : 48 mesures réelles
 images/  schémas, captures de l'appli et du terminal, photos du montage, graphique
 ```
-Bibliothèques Arduino nécessaires : `OneWire` et `DallasTemperature` (gestionnaire de bibliothèques de l'IDE). Le projet App Inventor (`.aia`) n'a pas été conservé : seules les captures restent.
+Bibliothèques Arduino nécessaires : `OneWire` et `DallasTemperature` (gestionnaire de bibliothèques de l'IDE). Le projet App Inventor de 2023 n'a pas été conservé (seules les captures restent). `app/` contient la version recréée en 2026.
 
 ---
 
@@ -125,6 +137,8 @@ DS18B20 on D6, relay on D7, Bluetooth on D2/D3 (`SoftwareSerial`). The program r
 3. **No hysteresis.** A single threshold makes the relay chatter around the set point.
 4. **`delay(10000)` blocks everything.** There is only one reading every 10.6 s, and Bluetooth is never read, so the phone cannot change the set point or stop the heater.
 5. **No alert, although that was the need.** In addition, the app reads a **2-byte binary integer** while the Arduino sends **text**, so it could not show the right value (hence the tests with a generic terminal app). It also shows "Disconnected" while connected.
+
+**App rebuilt in 2026:** the original App Inventor project was lost, so [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia) is a rebuilt version. It stays compatible with the 2023 hardware, reads text lines, shows the right connection state, and raises alerts for an unplugged probe, water that is too hot, and no data for 30 s. To use it, import it into App Inventor and build the APK. It has not been tested on a phone connected to the hardware.
 6. **Details:** a wrong pin comment, a useless `pinMode(2, INPUT)`, the Bluetooth module's RX voltage level to check, and the 4.7 kΩ pull-up needed by the DS18B20.
 
 ### What I learned
