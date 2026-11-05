@@ -2,6 +2,9 @@
 
 🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
 
+**▶ Démo web / Web demo :** https://valentin-auger-laboratoire.github.io/portfolio/demos/balneotherapie/
+Mon programme de 2023 rejoué sur une simulation calée sur mes mesures, comparé à une version corrigée. / My 2023 program replayed on a simulation fitted to my measurements, next to a corrected version.
+
 ![Mesures reçues sur le téléphone](images/10-mesures.png)
 
 ---
