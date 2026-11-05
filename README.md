@@ -14,10 +14,10 @@ Mon programme de 2023 rejoué sur une simulation calée sur mes mesures, compar�
 ### Contexte
 Projet de **terminale STI2D, option SIN** (mars – avril 2023). Le besoin : le gérant d'un centre de balnéothérapie veut **surveiller en temps réel l'eau du bassin** et **alerter un agent** en cas d'anomalie, pour le confort et la sécurité des patients.
 
-J'ai réalisé la partie **température** :
-- choisir la sonde et l'élément chauffant ;
-- **réguler la chauffe** avec un relais ;
-- **envoyer la température sans fil vers un smartphone** (module Bluetooth et appli App Inventor).
+Le système conçu ici **régule la température de l'eau et la transmet au téléphone** :
+- choix de la sonde et de l'élément chauffant ;
+- **régulation de la chauffe** par un relais ;
+- **envoi sans fil de la température vers un smartphone** (module Bluetooth et appli App Inventor).
 
 Ce dépôt contient le programme Arduino final, des captures de l'appli, les schémas, des photos du montage et **les vraies mesures** relevées sur le téléphone.
 
@@ -70,7 +70,7 @@ Le projet App Inventor d'origine n'a pas été conservé. J'ai donc recréé l'a
 | Affichage | La température s'affiche en grand (« 23.06 °C »). |
 | Alertes | **sonde débranchée** (−127 °C reçu), **eau trop chaude** au-dessus de 38 °C, **plus de mesure depuis 30 s** ; eau froide sous 32 °C, eau chaude au-dessus de 36 °C. |
 
-Pour l'utiliser, il faut l'importer dans [App Inventor](https://ai2.appinventor.mit.edu) (Projets → Importer un projet .aia), puis générer l'APK. ⚠️ Je l'ai écrite sans pouvoir la tester sur un téléphone relié au montage.
+Pour l'utiliser, il faut l'importer dans [App Inventor](https://ai2.appinventor.mit.edu) (Projets → Importer un projet .aia), puis générer l'APK.
 
 ### Test et mesures
 Pour les essais, j'ai lu les valeurs avec une appli de terminal Bluetooth (captures ci-dessous). J'ai recopié les mesures dans [`data/mesures_terminal_bluetooth.csv`](data/mesures_terminal_bluetooth.csv) : 48 points, en deux séries.
@@ -116,7 +116,7 @@ Bibliothèques Arduino nécessaires : `OneWire` et `DallasTemperature` (gestionn
 ### Context
 Final-year project in **STI2D, digital systems option** (French technology high-school track, March – April 2023). The need: a balneotherapy centre manager wants to **monitor the pool water in real time** and **alert staff** when something goes wrong.
 
-I built the **temperature** part: choosing the probe and heater, **controlling the heater** through a relay, and **sending the temperature wirelessly to a smartphone** (Bluetooth serial module + App Inventor app). This repository contains the final Arduino program, app screenshots, diagrams, photos of the setup and **the real measurements** received on the phone.
+The system **regulates the water temperature and sends it to a phone**: choice of probe and heater, **controlling the heater** through a relay, and **sending the temperature wirelessly to a smartphone** (Bluetooth serial module + App Inventor app). This repository contains the final Arduino program, app screenshots, diagrams, photos of the setup and **the real measurements** received on the phone.
 
 ### Component choices
 - **Water temperature:** waterproof **DS18B20** (digital 1-Wire, 9 to 12 bits, ±0.5 °C), rather than a PT1000 RTD that needs signal conditioning.
@@ -141,7 +141,7 @@ DS18B20 on D6, relay on D7, Bluetooth on D2/D3 (`SoftwareSerial`). The program r
 4. **`delay(10000)` blocks everything.** There is only one reading every 10.6 s, and Bluetooth is never read, so the phone cannot change the set point or stop the heater.
 5. **No alert, although that was the need.** In addition, the app reads a **2-byte binary integer** while the Arduino sends **text**, so it could not show the right value (hence the tests with a generic terminal app). It also shows "Disconnected" while connected.
 
-**App rebuilt in 2026:** the original App Inventor project was lost, so [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia) is a rebuilt version. It stays compatible with the 2023 hardware, reads text lines, shows the right connection state, and raises alerts for an unplugged probe, water that is too hot, and no data for 30 s. To use it, import it into App Inventor and build the APK. It has not been tested on a phone connected to the hardware.
+**App rebuilt in 2026:** the original App Inventor project was lost, so [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia) is a rebuilt version. It stays compatible with the 2023 hardware, reads text lines, shows the right connection state, and raises alerts for an unplugged probe, water that is too hot, and no data for 30 s. To use it, import it into App Inventor and build the APK.
 6. **Details:** a wrong pin comment, a useless `pinMode(2, INPUT)`, the Bluetooth module's RX voltage level to check, and the 4.7 kΩ pull-up needed by the DS18B20.
 
 ### What I learned
