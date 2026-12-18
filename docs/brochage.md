@@ -1,49 +1,51 @@
-# Brochage et comportement exact du programme / Pin mapping and exact behaviour
+# Pin mapping and exact behaviour of the program
 
-Source : `code/regulation_temperature_bluetooth/regulation_temperature_bluetooth.ino` (avril 2023, non modifié).
+Source: `code/regulation_temperature_bluetooth/regulation_temperature_bluetooth.ino` (April 2023, unchanged).
 
-## Brochage
+## Pin mapping
 
-| Broche Arduino | Composant | Rôle | Dans le code |
+| Arduino pin | Component | Role | In the code |
 |---|---|---|---|
-| D6 | Sonde DS18B20 étanche (fil DATA, bus 1-Wire) | Mesure de la température de l'eau | `#define ONE_WIRE_BUS 6` |
-| D7 | Module relais | Commande de la résistance chauffante (HIGH = chauffe) | `#define relais 7` |
-| D2 | Module Bluetooth série (sa broche TX) | RX logiciel de l'Arduino (`SoftwareSerial`) | `SoftwareSerial BluetoothSerial(2,3)` |
-| D3 | Module Bluetooth série (sa broche RX) | TX logiciel de l'Arduino. ⚠️ Si le module est en 3,3 V, il faut un pont diviseur | idem |
-| USB | PC | Moniteur série (copie des mesures) | `Serial.begin(9600)` |
-| Contact du relais | Résistance chauffante + alimentation de laboratoire | Circuit de puissance séparé de l'Arduino | — |
+| D6 | Waterproof DS18B20 probe (DATA wire, 1-Wire bus) | Measures the water temperature | `#define ONE_WIRE_BUS 6` |
+| D7 | Relay module | Switches the heating element (HIGH = heating) | `#define relais 7` |
+| D2 | Bluetooth serial module (its TX pin) | Arduino software RX (`SoftwareSerial`) | `SoftwareSerial BluetoothSerial(2,3)` |
+| D3 | Bluetooth serial module (its RX pin) | Arduino software TX. ⚠️ If the module is 3.3 V, a voltage divider is needed | same |
+| USB | PC | Serial monitor (copy of the readings) | `Serial.begin(9600)` |
+| Relay contact | Heating element + lab power supply | Power circuit separate from the Arduino | — |
 
-La sonde DS18B20 demande une résistance de tirage (4,7 kΩ entre DATA et 5 V), sauf si elle est montée sur un module qui l'intègre déjà.
+The DS18B20 probe needs a pull-up resistor (4.7 kΩ between DATA and 5 V), unless it is mounted on a module that already includes one.
 
-## Valeurs exactes du code (2023)
+## Exact values in the code (2023)
 
-| Élément | Valeur |
+| Item | Value |
 |---|---|
-| Débit série USB | 9600 bauds |
-| Débit Bluetooth | 9600 bauds |
-| Seuil de chauffe | `temperature <= 20` → relais HIGH, sinon LOW. Le commentaire du code dit 32 °C, l'algorigramme prévoyait 32 / 36 °C |
-| Hystérésis | aucune (un seul seuil) |
-| Période | `delay(10000)` + durée de la conversion DS18B20. **Mesuré : 10,63 s** (médiane des 48 mesures de `data/`) |
-| Résolution | 12 bits = 0,0625 °C (pas observés dans `data/` : 0,06 / 0,07 °C, à cause de l'arrondi à 2 décimales) |
-| Format du message Bluetooth | `BluetoothSerial.println(temperature)` : le nombre en texte ASCII, **2 décimales**, terminé par `\r\n`. Exemple : `23.06\r\n` |
-| Même message sur l'USB | `Serial.println(temperature)` |
-| Sonde débranchée | `getTempCByIndex(0)` renvoie **−127.00** (`DEVICE_DISCONNECTED_C`). Comme −127 ≤ 20, **le relais reste à HIGH : la chauffe ne s'arrête plus** |
-| Commande depuis le téléphone | aucune : le programme ne lit jamais `BluetoothSerial` |
-| Mise à jour du relais | une fois par cycle (environ 10,6 s). Le relais reste dans son état entre deux cycles |
+| USB serial rate | 9600 baud |
+| Bluetooth rate | 9600 baud |
+| Heating threshold | `temperature <= 20` → relay HIGH, otherwise LOW. The code comment says 32 °C, the flowchart planned 32 / 36 °C |
+| Hysteresis | none (a single threshold) |
+| Period | `delay(10000)` + DS18B20 conversion time. **Measured: 10.63 s** (median of the 48 readings in `data/`) |
+| Resolution | 12 bits = 0.0625 °C (steps observed in `data/`: 0.06 / 0.07 °C, because of rounding to 2 decimals) |
+| Bluetooth message format | `BluetoothSerial.println(temperature)`: the number as ASCII text, **2 decimals**, ending with `\r\n`. Example: `23.06\r\n` |
+| Same message over USB | `Serial.println(temperature)` |
+| Unplugged probe | `getTempCByIndex(0)` returns **−127.00** (`DEVICE_DISCONNECTED_C`). Since −127 ≤ 20, **the relay stays HIGH: heating never stops** |
+| Command from the phone | none: the program never reads `BluetoothSerial` |
+| Relay update | once per cycle (about 10.6 s). The relay keeps its state between two cycles |
 
-## Appli App Inventor (d'après les captures des blocs)
+## App Inventor app (from the screenshots of the blocks)
 
-| Bloc | Ce qu'il fait | Remarque |
+The block names are those of the French App Inventor interface.
+
+| Block | What it does | Remark |
 |---|---|---|
-| `Sélectionneur_de_liste1.AvantPrise` | Liste les appareils Bluetooth appairés | OK |
-| `Sélectionneur_de_liste1.AprèsPrise` | Se connecte à l'appareil choisi, puis affiche « Connecté » en vert ou « Déconnecté » en rouge | Le résultat de `Se connecter` est rangé dans `Codage caractères` au lieu d'être simplement testé |
-| `Horloge1.Chronomètre` | Si `Est connecté` et `Disponible` : `Label1 = "Déconnecté"`, `Label3 = RecevoirOctetNonSignéNuméro2` | `Disponible` indique que le Bluetooth du téléphone est activé, pas que des octets sont arrivés. Le texte est inversé (« Déconnecté » alors qu'on est connecté). Lire un entier binaire sur 2 octets ne correspond pas au texte `23.06\r\n` envoyé par l'Arduino : il faudrait tester `OctetsDisponiblesPourRéception > 0`, puis `RecevoirTexte` |
+| `Sélectionneur_de_liste1.AvantPrise` (ListPicker1.BeforePicking) | Lists the paired Bluetooth devices | OK |
+| `Sélectionneur_de_liste1.AprèsPrise` (ListPicker1.AfterPicking) | Connects to the chosen device, then shows "Connecté" (connected) in green or "Déconnecté" (disconnected) in red | The result of `Connect` is stored in `CharacterEncoding` instead of simply being tested |
+| `Horloge1.Chronomètre` (Clock1.Timer) | If `IsConnected` and `Available`: `Label1 = "Déconnecté"`, `Label3 = ReceiveUnsigned2ByteNumber` | `Available` means the phone's Bluetooth is on, not that bytes have arrived. The text is inverted ("Disconnected" while connected). Reading a 2-byte binary integer does not match the `23.06\r\n` text sent by the Arduino: it should test `BytesAvailableToReceive > 0`, then use `ReceiveText` |
 
-Les essais de `data/` ont été relevés avec une appli de terminal Bluetooth générique, et non avec cette appli.
+The tests in `data/` were recorded with a generic Bluetooth terminal app, not with this app.
 
-## Données de test (`data/mesures_terminal_bluetooth.csv`)
+## Test data (`data/mesures_terminal_bluetooth.csv`)
 
-Recopiées à la main depuis deux captures du terminal Bluetooth (avril 2023) : colonnes `serie,heure,temperature_c`.
-- **Série A** (18 points, 11:44:39 → 11:47:40) : stable vers 23,0 °C, puis chute à 18,56 °C sur la dernière mesure. La sonde a probablement été plongée dans l'eau froide, mais ce n'est pas noté.
-- **Série B** (30 points, 11:51:52 → 11:57:01) : de 18,12 à 18,44 °C, soit environ +0,06 °C/min. On est sous le seuil de 20 °C, donc le relais est à HIGH : c'est la phase de chauffe.
-- La date exacte et le volume d'eau ne sont pas connus.
+Copied by hand from two Bluetooth terminal screenshots (April 2023): columns `serie,heure,temperature_c` (series, time, temperature in °C).
+- **Series A** (18 points, 11:44:39 → 11:47:40): stable around 23.0 °C, then a drop to 18.56 °C on the last reading. The probe was probably dipped into cold water, but this was not written down.
+- **Series B** (30 points, 11:51:52 → 11:57:01): from 18.12 to 18.44 °C, i.e. about +0.06 °C/min. This is below the 20 °C threshold, so the relay is HIGH: this is the heating phase.
+- The exact date and the volume of water are not known.

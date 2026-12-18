@@ -1,148 +1,104 @@
-# Balnéothérapie connectée : régulation de la température de l'eau et suivi sur smartphone (Arduino, Bluetooth, App Inventor)
+# Connected balneotherapy: water temperature control and smartphone monitoring (Arduino, Bluetooth, App Inventor)
 
-🇫🇷 [Français](#français) · 🇬🇧 [English](#english)
+**▶ Web demo:** https://valentin-auger-laboratoire.github.io/portfolio/demos/balneotherapie/
+My 2023 program replayed on a simulation fitted to my measurements, next to a corrected version.
 
-**▶ Démo web / Web demo :** https://valentin-auger-laboratoire.github.io/portfolio/demos/balneotherapie/
-Mon programme de 2023 rejoué sur une simulation calée sur mes mesures, comparé à une version corrigée. / My 2023 program replayed on a simulation fitted to my measurements, next to a corrected version.
+![Readings received on the phone](images/10-mesures.png)
 
-![Mesures reçues sur le téléphone](images/10-mesures.png)
+## Context
+Final-year high-school project in **STI2D, digital systems option** (French technology track, March – April 2023). The need: the manager of a balneotherapy centre wants to **monitor the pool water in real time** and **alert a staff member** when something goes wrong, for the comfort and safety of patients.
 
----
+The system designed here **regulates the water temperature and sends it to a phone**:
+- choice of the probe and of the heating element;
+- **heater control** through a relay;
+- **wireless transmission of the temperature to a smartphone** (Bluetooth module and App Inventor app).
 
-## Français
+This repository contains the final Arduino program, screenshots of the app, the diagrams, photos of the setup and **the real measurements** read on the phone.
 
-### Contexte
-Projet de **terminale STI2D, option SIN** (mars – avril 2023). Le besoin : le gérant d'un centre de balnéothérapie veut **surveiller en temps réel l'eau du bassin** et **alerter un agent** en cas d'anomalie, pour le confort et la sécurité des patients.
+## Architecture
 
-Le système conçu ici **régule la température de l'eau et la transmet au téléphone** :
-- choix de la sonde et de l'élément chauffant ;
-- **régulation de la chauffe** par un relais ;
-- **envoi sans fil de la température vers un smartphone** (module Bluetooth et appli App Inventor).
+![Information and power chains](images/01-chaine-information-puissance.png)
 
-Ce dépôt contient le programme Arduino final, des captures de l'appli, les schémas, des photos du montage et **les vraies mesures** relevées sur le téléphone.
+![Wiring diagram](images/00-schema-cablage.svg)
 
-### Architecture
+The pin mapping and the exact values used in the code are in [`docs/brochage.md`](docs/brochage.md).
 
-![Chaîne d'information et de puissance](images/01-chaine-information-puissance.png)
+## Component choices
 
-![Schéma de câblage](images/00-schema-cablage.svg)
-
-Le détail des broches et des valeurs exactes du code est dans [`docs/brochage.md`](docs/brochage.md).
-
-### Choix des composants
-
-| Fonction | Solution retenue | Alternative comparée | Pourquoi |
+| Function | Chosen solution | Alternative considered | Why |
 |---|---|---|---|
-| Mesurer la température de l'eau | **Sonde DS18B20 étanche** : numérique 1-Wire, 9 à 12 bits, ±0,5 °C de −10 à +85 °C, étendue −55 à +125 °C | Sonde RTD PT1000 (analogique, demande un circuit de conditionnement) | Le DS18B20 se branche directement sur une broche de l'Arduino et donne directement des °C. |
-| Chauffer l'eau | **Résistance chauffante 24 V, 70 W** commandée par relais | Chauffe-eau d'aquarium 230 V, 300 W | La basse tension est compatible avec un montage Arduino sur table. Le 230 V est dangereux et inutilement puissant pour la maquette. |
-| Transmettre au téléphone | **Module Bluetooth série** (UART, 9600 bauds) | Shield Ethernet Arduino | Pas de câble réseau, et un smartphone le reçoit directement. |
+| Measure the water temperature | **Waterproof DS18B20 probe**: digital 1-Wire, 9 to 12 bits, ±0.5 °C from −10 to +85 °C, range −55 to +125 °C | PT1000 RTD probe (analogue, needs a conditioning circuit) | The DS18B20 connects directly to an Arduino pin and gives °C directly. |
+| Heat the water | **24 V, 70 W heating element** switched by a relay | 230 V, 300 W aquarium heater | Low voltage is compatible with a bench Arduino setup. 230 V is dangerous and needlessly powerful for a model. |
+| Send to the phone | **Bluetooth serial module** (UART, 9600 baud) | Arduino Ethernet shield | No network cable, and a smartphone receives it directly. |
 
-Sur mes diapos de 2023, certaines étiquettes de ce tableau étaient fausses : la résistance chauffante était appelée « capteur à thermistance NTC100K », et le module Bluetooth « chauffe-eau d'aquarium ». Le tableau ci-dessus est corrigé.
+In my 2023 slides, some labels of this table were wrong: the heating element was called an "NTC100K thermistor sensor", and the Bluetooth module an "aquarium heater". The table above is corrected.
 
-### Algorithme prévu
+## Planned algorithm
 
-![Algorigramme](images/02-algorigramme.png)
+![Flowchart](images/02-algorigramme.png)
 
-L'algorigramme prévoyait une **hystérésis** : chauffer en dessous de 32 °C et arrêter au-dessus de 36 °C.
+The flowchart planned a **hysteresis**: heat below 32 °C and stop above 36 °C.
 
-### Le programme
-[`code/regulation_temperature_bluetooth`](code/regulation_temperature_bluetooth), laissé dans son état de 2023 :
-1. lire la sonde DS18B20 (bus 1-Wire sur D6) ;
-2. envoyer la valeur sur l'USB et en **Bluetooth**, en texte avec 2 décimales (`23.06`) ;
-3. **relais de chauffe (D7)** : allumé si la température est inférieure ou égale à 20 °C, éteint sinon ;
-4. attendre 10 s.
+## The program
+[`code/regulation_temperature_bluetooth`](code/regulation_temperature_bluetooth), left as it was in 2023:
+1. read the DS18B20 probe (1-Wire bus on D6);
+2. send the value over USB and over **Bluetooth**, as text with 2 decimals (`23.06`);
+3. **heater relay (D7)**: on if the temperature is less than or equal to 20 °C, off otherwise;
+4. wait 10 s.
 
-### L'appli smartphone (App Inventor)
+## The smartphone app (App Inventor)
 
-| Écran | Composants | Blocs |
+| Screen | Components | Blocks |
 |---|---|---|
-| ![Écran de l'appli](images/03-appli-ecran.png) | ![Composants](images/04-appli-composants.png) | ![Blocs](images/05-appli-blocs.png) |
+| ![App screen](images/03-appli-ecran.png) | ![Components](images/04-appli-composants.png) | ![Blocks](images/05-appli-blocs.png) |
 
-L'appli liste les appareils Bluetooth, se connecte, affiche « Connecté » ou « Déconnecté », et une horloge lit périodiquement la valeur reçue.
+The app lists the Bluetooth devices, connects, shows "Connected" or "Disconnected", and a clock periodically reads the received value.
 
-#### Appli recréée en 2026 : [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia)
-Le projet App Inventor d'origine n'a pas été conservé. J'ai donc recréé l'appli, en corrigeant les erreurs relevées plus bas (point 5). Elle reste **compatible avec le montage de 2023**, puisqu'elle lit le même message `23.06\r\n`.
+### App rebuilt in 2026: [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia)
+The original App Inventor project was not kept. I therefore rebuilt the app, fixing the errors listed below (point 5). It stays **compatible with the 2023 setup**, since it reads the same `23.06\r\n` message.
 
-| Fonction | Ce qui change par rapport à 2023 |
+| Feature | What changes compared with 2023 |
 |---|---|
-| Choisir le module, se connecter, se déconnecter | L'état affiché est juste : « Connecté » en vert, « Déconnecté » ou « Échec de la connexion » en rouge. |
-| Lecture | L'appli lit une **ligne de texte** (`DelimiterByte = 10`, `RecevoirTexte(-1)`), seulement si des octets sont arrivés, puis retire le `\r`. |
-| Affichage | La température s'affiche en grand (« 23.06 °C »). |
-| Alertes | **sonde débranchée** (−127 °C reçu), **eau trop chaude** au-dessus de 38 °C, **plus de mesure depuis 30 s** ; eau froide sous 32 °C, eau chaude au-dessus de 36 °C. |
+| Choose the module, connect, disconnect | The displayed state is right: "Connected" in green, "Disconnected" or "Connection failed" in red. |
+| Reading | The app reads a **line of text** (`DelimiterByte = 10`, `ReceiveText(-1)`), only if bytes have arrived, then strips the `\r`. |
+| Display | The temperature is shown in large type ("23.06 °C"). |
+| Alerts | **probe unplugged** (−127 °C received), **water too hot** above 38 °C, **no reading for 30 s**; cold water below 32 °C, hot water above 36 °C. |
 
-Pour l'utiliser, il faut l'importer dans [App Inventor](https://ai2.appinventor.mit.edu) (Projets → Importer un projet .aia), puis générer l'APK.
+To use it, import it into [App Inventor](https://ai2.appinventor.mit.edu) (Projects → Import project (.aia)), then build the APK. The app's labels are in French.
 
-### Test et mesures
-Pour les essais, j'ai lu les valeurs avec une appli de terminal Bluetooth (captures ci-dessous). J'ai recopié les mesures dans [`data/mesures_terminal_bluetooth.csv`](data/mesures_terminal_bluetooth.csv) : 48 points, en deux séries.
-- **Une mesure toutes les 10,63 s** (médiane) : les 10 s du `delay`, plus la conversion du DS18B20.
-- **Pas de 0,06 / 0,07 °C** : c'est la résolution de 12 bits (0,0625 °C), arrondie à 2 décimales.
-- **Série A** : autour de 23 °C, puis une chute brutale à 18,56 °C, probablement quand la sonde a été plongée dans l'eau froide (ce n'était pas noté).
-- **Série B** : on est sous le seuil, donc la chauffe est allumée. L'eau remonte lentement, de 18,12 à 18,44 °C en 5 min, soit environ +0,06 °C/min.
-- Sur le graphique en haut de page, les deux séries sont placées sur le même axe de temps, en supposant qu'elles ont été relevées le même jour.
+## Test and measurements
+For the tests, I read the values with a Bluetooth terminal app (screenshots below). I copied the readings into [`data/mesures_terminal_bluetooth.csv`](data/mesures_terminal_bluetooth.csv): 48 points, in two series.
+- **One reading every 10.63 s** (median): the 10 s of the `delay`, plus the DS18B20 conversion.
+- **Steps of 0.06 / 0.07 °C**: this is the 12-bit resolution (0.0625 °C), rounded to 2 decimals.
+- **Series A**: around 23 °C, then a sudden drop to 18.56 °C, probably when the probe was dipped into cold water (this was not written down).
+- **Series B**: below the threshold, so the heater is on. The water warms up slowly, from 18.12 to 18.44 °C in 5 min, i.e. about +0.06 °C/min.
+- On the graph at the top of the page, both series are placed on the same time axis, assuming they were recorded on the same day.
 
-| Série A | Série B | Montage |
+| Series A | Series B | Setup |
 |---|---|---|
-| ![Terminal, série A](images/06-terminal-serie-A.jpg) | ![Terminal, série B](images/07-terminal-serie-B.jpg) | ![Câblage 1](images/08-cablage-1.jpg) ![Câblage 2](images/09-cablage-2.jpg) |
+| ![Terminal, series A](images/06-terminal-serie-A.jpg) | ![Terminal, series B](images/07-terminal-serie-B.jpg) | ![Wiring 1](images/08-cablage-1.jpg) ![Wiring 2](images/09-cablage-2.jpg) |
 
-### Relecture en 2026 : limites et ce que je ferais autrement
-Je laisse le code de 2023 tel quel, mais voici ce que j'y vois aujourd'hui :
+## 2026 review: limitations and what I would do differently
+I leave the 2023 code as it is, but here is what I see in it today:
 
-1. **⚠️ Sonde débranchée = chauffe permanente.** Si la sonde est débranchée ou en défaut, `getTempCByIndex()` renvoie **−127 °C**. Comme −127 ≤ 20, le relais reste fermé et **la résistance chauffe sans fin**, sans aucune alerte. C'est le défaut le plus grave pour un système qui chauffe l'eau d'un bassin. Il faut tester `DEVICE_DISCONNECTED_C` (et toute valeur hors plage), **couper la chauffe** et **envoyer une alarme** : en cas de doute, on ne chauffe pas.
-2. **Le seuil ne correspond pas.** Le code coupe à **20 °C**, le commentaire parle de 32 °C, et l'algorigramme prévoyait 32 / 36 °C. Une eau de balnéothérapie est plutôt entre 32 et 35 °C. Le seuil de 20 °C était sans doute un réglage de test, à la température de la salle, mais il est resté dans le programme final.
-3. **Pas d'hystérésis.** Avec un seul seuil, le relais commute à chaque petite variation autour de la consigne. Seul le `delay(10000)` limite la fréquence de commutation. Il faut les deux seuils de l'algorigramme : allumer sous la consigne basse, éteindre au-dessus de la consigne haute.
-4. **`delay(10000)` bloque tout.** On n'a qu'une mesure toutes les 10,6 s. Le programme ne lit jamais le Bluetooth, donc impossible de changer la consigne ou d'arrêter la chauffe depuis le téléphone. Une boucle non bloquante (`millis()`) avec une lecture des commandes réglerait les deux.
-5. **Pas d'alerte, alors que c'était le besoin.** Ni l'Arduino ni l'appli n'ont de seuil d'alarme (eau trop chaude, trop froide, sonde absente). De plus, l'appli lit un **entier binaire sur 2 octets** (`RecevoirOctetNonSignéNuméro2`), alors que l'Arduino envoie du **texte** (`23.06\r\n`). Elle ne pouvait donc pas afficher la bonne valeur, ce qui explique les essais avec un terminal Bluetooth. Elle affiche aussi « Déconnecté » quand elle est connectée. Il faut `RecevoirTexte`, un message structuré (par exemple `T=23.06;R=1`) et une alarme côté téléphone.
-6. **Détails de câblage et de code.** Un commentaire dit que la sonde est sur la broche 2 (elle est sur D6), et `pinMode(2, INPUT)` est inutile, puisque `SoftwareSerial` gère déjà D2. Il faut vérifier que la broche RX du module Bluetooth accepte le 5 V de l'Arduino, et sinon ajouter un pont diviseur. La sonde DS18B20 a besoin d'une résistance de tirage de 4,7 kΩ.
+1. **⚠️ Unplugged probe = heater always on.** If the probe is unplugged or faulty, `getTempCByIndex()` returns **−127 °C**. Since −127 ≤ 20, the relay stays closed and **the heater never stops**, with no alert at all. This is the most serious flaw for a system that heats pool water. The code must test `DEVICE_DISCONNECTED_C` (and any out-of-range value), **switch the heater off** and **send an alarm**: when in doubt, do not heat.
+2. **The threshold does not match.** The code switches at **20 °C**, the comment mentions 32 °C, and the flowchart planned 32 / 36 °C. Balneotherapy water is rather between 32 and 35 °C. The 20 °C threshold was probably a test setting, at room temperature, but it stayed in the final program.
+3. **No hysteresis.** With a single threshold, the relay switches at every small variation around the set point. Only the `delay(10000)` limits how often it switches. Both thresholds from the flowchart are needed: switch on below the low set point, switch off above the high one.
+4. **`delay(10000)` blocks everything.** There is only one reading every 10.6 s. The program never reads Bluetooth, so the set point cannot be changed and the heater cannot be stopped from the phone. A non-blocking loop (`millis()`) with command reading would solve both.
+5. **No alert, although that was the need.** Neither the Arduino nor the app has an alarm threshold (water too hot, too cold, probe missing). Moreover, the app reads a **2-byte binary integer** (`ReceiveUnsignedBytes` number 2) whereas the Arduino sends **text** (`23.06\r\n`). It therefore could not show the right value, which explains the tests with a Bluetooth terminal. It also shows "Disconnected" when it is connected. It needs `ReceiveText`, a structured message (for example `T=23.06;R=1`) and an alarm on the phone side.
+6. **Wiring and code details.** A comment says the probe is on pin 2 (it is on D6), and `pinMode(2, INPUT)` is useless, since `SoftwareSerial` already handles D2. The RX pin of the Bluetooth module must be checked for 5 V tolerance, and a voltage divider added if needed. The DS18B20 probe needs a 4.7 kΩ pull-up resistor.
 
-### Ce que le projet m'a appris
-- passer d'un besoin (« alerter en temps réel ») à une chaîne d'information et de puissance ;
-- comparer des capteurs et des actionneurs selon des critères (précision, étendue, tension, compatibilité) ;
-- faire communiquer un microcontrôleur et un smartphone (UART Bluetooth, App Inventor) ;
-- et, avec le recul : sur un système qui chauffe, **le cas « capteur en panne » se traite en premier**.
+## What the project taught me
+- going from a need ("alert in real time") to information and power chains;
+- comparing sensors and actuators against criteria (accuracy, range, voltage, compatibility);
+- making a microcontroller and a smartphone communicate (Bluetooth UART, App Inventor);
+- and, in hindsight: on a system that heats, **the "failed sensor" case comes first**.
 
-### Contenu du dépôt
+## Repository content
 ```
-code/    programme Arduino final (.ino), état de 2023
-docs/    brochage.md : broches, valeurs exactes du code, analyse des blocs de l'appli
-data/    mesures_terminal_bluetooth.csv : 48 mesures réelles
-images/  schémas, captures de l'appli et du terminal, photos du montage, graphique
+code/    final Arduino program (.ino), as of 2023
+docs/    brochage.md: pins, exact values in the code, analysis of the app blocks
+data/    mesures_terminal_bluetooth.csv: 48 real readings
+images/  diagrams, app and terminal screenshots, photos of the setup, graph
 ```
-Bibliothèques Arduino nécessaires : `OneWire` et `DallasTemperature` (gestionnaire de bibliothèques de l'IDE). Le projet App Inventor de 2023 n'a pas été conservé (seules les captures restent). `app/` contient la version recréée en 2026.
-
----
-
-## English
-
-### Context
-Final-year project in **STI2D, digital systems option** (French technology high-school track, March – April 2023). The need: a balneotherapy centre manager wants to **monitor the pool water in real time** and **alert staff** when something goes wrong.
-
-The system **regulates the water temperature and sends it to a phone**: choice of probe and heater, **controlling the heater** through a relay, and **sending the temperature wirelessly to a smartphone** (Bluetooth serial module + App Inventor app). This repository contains the final Arduino program, app screenshots, diagrams, photos of the setup and **the real measurements** received on the phone.
-
-### Component choices
-- **Water temperature:** waterproof **DS18B20** (digital 1-Wire, 9 to 12 bits, ±0.5 °C), rather than a PT1000 RTD that needs signal conditioning.
-- **Heating:** **24 V, 70 W heating element** switched by a relay, rather than a 230 V, 300 W aquarium heater (dangerous and oversized for a bench model).
-- **Link to the phone:** **Bluetooth serial module** (UART, 9600 baud), rather than an Ethernet shield.
-
-Some labels in my 2023 slides were wrong (the heater was called an "NTC thermistor", the Bluetooth module an "aquarium heater"). They are fixed here.
-
-### The program
-DS18B20 on D6, relay on D7, Bluetooth on D2/D3 (`SoftwareSerial`). The program reads the temperature, sends it as text with 2 decimals (`23.06\r\n`), sets the relay HIGH if T ≤ 20 °C, then waits 10 s. The flowchart had planned a 32 / 36 °C hysteresis. Exact values are in [`docs/brochage.md`](docs/brochage.md).
-
-### Test data
-48 real readings, copied from Bluetooth terminal screenshots into [`data/mesures_terminal_bluetooth.csv`](data/mesures_terminal_bluetooth.csv):
-- one reading every **10.63 s** (median);
-- steps of **0.0625 °C** (12-bit resolution);
-- with the heater on, the water warms up slowly, by about **+0.06 °C/min**.
-
-### 2026 review: limitations and what I would do differently
-1. **⚠️ Unplugged probe = heater stuck on.** A disconnected DS18B20 reads **−127 °C**. Since −127 ≤ 20, the relay stays on and the heater never stops, with no alert. The fix is to check `DEVICE_DISCONNECTED_C` and out-of-range values, switch the heater **off** and raise an alarm (fail safe).
-2. **Mismatched set point.** The code switches at **20 °C**, the comment says 32 °C and the flowchart says 32 / 36 °C. Balneotherapy water is about 32 to 35 °C.
-3. **No hysteresis.** A single threshold makes the relay chatter around the set point.
-4. **`delay(10000)` blocks everything.** There is only one reading every 10.6 s, and Bluetooth is never read, so the phone cannot change the set point or stop the heater.
-5. **No alert, although that was the need.** In addition, the app reads a **2-byte binary integer** while the Arduino sends **text**, so it could not show the right value (hence the tests with a generic terminal app). It also shows "Disconnected" while connected.
-
-**App rebuilt in 2026:** the original App Inventor project was lost, so [`app/BalneoTemperature.aia`](app/BalneoTemperature.aia) is a rebuilt version. It stays compatible with the 2023 hardware, reads text lines, shows the right connection state, and raises alerts for an unplugged probe, water that is too hot, and no data for 30 s. To use it, import it into App Inventor and build the APK.
-6. **Details:** a wrong pin comment, a useless `pinMode(2, INPUT)`, the Bluetooth module's RX voltage level to check, and the 4.7 kΩ pull-up needed by the DS18B20.
-
-### What I learned
-Turning a need into information and power chains, comparing sensors and actuators against criteria, linking a microcontroller to a smartphone, and, in hindsight: on anything that heats, **handle the failed-sensor case first**.
+Arduino libraries required: `OneWire` and `DallasTemperature` (IDE library manager). The 2023 App Inventor project was not kept (only the screenshots remain). `app/` contains the version rebuilt in 2026.
